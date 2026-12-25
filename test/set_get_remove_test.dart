@@ -271,6 +271,83 @@ void main() {
         expect(message, 'Cannot write key "b": int != String.');
       });
 
+      group('compares the kind of a value, not its type:', () {
+        final literalList = <Map<String, Object>>[
+          {'x': 1},
+        ];
+        final decodedList = <dynamic>[
+          <String, dynamic>{'x': 2},
+        ];
+        final literalMap = <String, int>{'x': 1};
+        final decodedMap = <String, dynamic>{'x': 'two'};
+
+        test('any list replaces a list, any map a map', () {
+          for (final (existing, value) in <(Object, Object)>[
+            (literalList, decodedList),
+            (decodedList, literalList),
+            (literalMap, decodedMap),
+            (decodedMap, literalMap),
+          ]) {
+            // As a value, within a map and within a list
+            final json = <String, dynamic>{
+              'v': existing,
+              'm': <String, dynamic>{'v': existing},
+              'l': <dynamic>[existing],
+            };
+            for (final path in ['v', 'm/v', 'l[0]']) {
+              json.set<Object>(path, value);
+              expect(json.get<Object>(path), same(value), reason: path);
+            }
+          }
+        });
+
+        test('throws when the kinds differ', () {
+          for (final (existing, value, message) in <(Object, Object, String)>[
+            (1, 'x', 'int != String'),
+            ('x', 1, 'String != int'),
+            (true, 1, 'bool != int'),
+            (<int>[1], <String, int>{}, 'List<int> != '),
+            (<String, int>{}, <int>[1], ' != List<int>'),
+          ]) {
+            for (final (path, key) in [('b', 'b'), ('l[0]', 'l')]) {
+              final json = <String, dynamic>{
+                'b': existing,
+                'l': <dynamic>[existing],
+              };
+              expect(
+                () => json.set<Object>(path, value),
+                throwsA(
+                  isA<Exception>().having(
+                    (e) => '$e',
+                    'message',
+                    allOf(
+                      contains('Cannot write key "$key": '),
+                      contains(message),
+                    ),
+                  ),
+                ),
+                reason: '$path $message',
+              );
+              expect(json.get<Object>(path), same(existing));
+            }
+          }
+        });
+
+        test('what JSON does not know needs the same type', () {
+          final json = <String, dynamic>{'d': DateTime(2026)};
+          json.set<Object>('d', DateTime(2027));
+          expect(json['d'], DateTime(2027));
+          expect(
+            () => json.set<Object>('d', Duration.zero),
+            throwsA(isA<Exception>()),
+          );
+          expect(
+            () => json.set<Object>('d', <int>[]),
+            throwsA(isA<Exception>()),
+          );
+        });
+      });
+
       test('throws not when an existing value has int and new has double', () {
         final json = <String, dynamic>{
           'a': <String, dynamic>{'b': 1},
