@@ -10,7 +10,7 @@
 - Compare the kind of a value when it is replaced: `set` replaces any list by a
   list and any map by a map, whatever their static types
 - Add `jsonKindOf` and `JsonKind`: null, bool, number, text, list, map and other
-- Add the index of the repo
+- Correct the repository URL and add the index of the repo
 
 ## 4.3.0 - 2026-09-02
 
