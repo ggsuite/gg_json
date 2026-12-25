@@ -7,6 +7,11 @@
 - Upgrade the DNA
 - Upgrade the SDK, the dependencies and the DNA
 - Upgrade the SDK and the DNA and run migrate_doc_structure.dart
+- Compare the kind of a value when it is replaced
+
+Add jsonKindOf and JsonKind: null, bool, number, text, list, map and other
+Let set replace any list by a list and any map by a map, whatever their static types
+Correct the repository URL and add the index of the repo
 
 ## 4.3.0 - 2026-09-02
 

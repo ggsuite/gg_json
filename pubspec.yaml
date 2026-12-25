@@ -1,7 +1,7 @@
 name: gg_json
 description: gg_json offers a bunch of JSON helpers used in various context.
 version: 4.3.0
-repository: https://github.com/inlavigo/gg_json.git
+repository: https://github.com/ggsuite/gg_json.git
 
 environment:
   sdk: ">=3.14.0 <4.0.0"

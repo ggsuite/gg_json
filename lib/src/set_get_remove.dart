@@ -14,6 +14,10 @@ extension JsonGetSetRemove on Json {
   /// Adds a value at [path] in the JSON object.
   /// If the path does not exist, an exception is thrown.
   ///
+  /// An existing value is only replaced by one of the same kind, see
+  /// `jsonKindOf`: any list replaces a list, and any map a map. Else an
+  /// exception is thrown. Remove the value first to change its kind.
+  ///
   /// Compiled path segments are cached per isolate, keyed by the raw path
   /// string. Repeated calls with the same path string therefore perform no
   /// parsing and run in O(segments) with no per-call allocations.
@@ -75,8 +79,7 @@ extension JsonGetSetRemove on Json {
         if (!extend) {
           _throwMissingSegment(this, key, path);
         }
-      } else if (!(existing is num && value is num) &&
-          existing.runtimeType != value.runtimeType) {
+      } else if (!_isSameKind(existing, value)) {
         _throwTypeMismatch(key, existing, value);
       }
       node[key] = value;
@@ -433,19 +436,25 @@ Never _throwNotFound(Json root, String path) {
 }
 
 // .............................................................................
-/// Throws when [existing] and [newElement] are of different types.
+/// Throws when [existing] and [newElement] are of different kinds.
 void _checkTypes(String key, dynamic existing, dynamic newElement) {
   if (existing == null) {
     return;
   }
 
-  if (existing is num && newElement is num) {
-    return;
-  }
-
-  if (existing.runtimeType != newElement.runtimeType) {
+  if (!_isSameKind(existing, newElement)) {
     _throwTypeMismatch(key, existing, newElement);
   }
+}
+
+// .............................................................................
+/// Returns true if [value] may replace [existing]. What JSON does not know
+/// has no kind to compare, so there the types must be the same.
+bool _isSameKind(Object? existing, Object? value) {
+  if (existing.runtimeType == value.runtimeType) return true;
+
+  final kind = jsonKindOf(existing);
+  return kind != JsonKind.other && kind == jsonKindOf(value);
 }
 
 // .............................................................................
